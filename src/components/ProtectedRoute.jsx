@@ -17,6 +17,12 @@ export default function ProtectedRoute({ children, requiredRole }) {
     return <Navigate to="/login" replace />
   }
 
+  // Critical fix: Handle case where user exists but has no workspace_id
+  // Previously this could cause infinite redirect loops or blank screens
+  if (!user.workspace_id && window.location.pathname !== '/') {
+    return <Navigate to="/" replace />
+  }
+
   if (requiredRole && user.role !== requiredRole && user.role !== 'admin') {
     return <Navigate to="/" replace />
   }

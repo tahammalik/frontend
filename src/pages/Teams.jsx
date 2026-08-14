@@ -25,10 +25,29 @@ export default function Teams() {
   const {
     data: teams,
     loading,
-    error,
+    error: teamsError,
     execute: fetchTeams,
     setData: setTeams,
   } = useFetch(teamApi.list, [], true)
+
+  // Handle API errors gracefully - show error UI instead of blank screen
+  if (teamsError && !loading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <PageHeader title="Teams" description="Manage your teams" />
+        <EmptyState 
+          title="Unable to load teams" 
+          description={teamsError || "An error occurred"}
+        />
+        <div className="text-center">
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Refresh Page
+          </button>
+        </div>
+        <Toast toasts={toasts} onRemove={removeToast} />
+      </div>
+    )
+  }
 
   const handleCreate = async (e) => {
     e.preventDefault()
