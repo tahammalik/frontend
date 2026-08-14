@@ -16,6 +16,7 @@ export function useFetch(fetchFn, deps = [], immediate = true) {
     } catch (err) {
       const msg = getApiErrorMessage(err)
       setError(msg)
+      console.error('useFetch error:', err) // Log error for debugging
       throw err
     } finally {
       setLoading(false)
@@ -24,7 +25,9 @@ export function useFetch(fetchFn, deps = [], immediate = true) {
 
   useEffect(() => {
     if (immediate) {
-      execute().catch(() => {})
+      execute().catch((err) => {
+        console.error('useFetch initial fetch error:', err) // Don't swallow errors
+      })
     }
   }, deps)
 

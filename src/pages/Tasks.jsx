@@ -31,11 +31,36 @@ export default function Tasks() {
   const {
     data: tasks,
     loading,
+    error: tasksError,
     execute: fetchTasks,
     setData: setTasks,
   } = useFetch(taskApi.list, [], true)
 
-  const { data: teams } = useFetch(teamApi.list, [], true)
+  const { 
+    data: teams,
+    error: teamsError,
+  } = useFetch(teamApi.list, [], true)
+
+  // Handle API errors gracefully - show error UI instead of blank screen
+  const hasError = tasksError || teamsError
+  
+  if (hasError && !loading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <PageHeader title="Tasks" description="Manage your team tasks" />
+        <EmptyState 
+          title="Unable to load tasks" 
+          description={tasksError || teamsError || "An error occurred"}
+        />
+        <div className="text-center">
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Refresh Page
+          </button>
+        </div>
+        <Toast toasts={toasts} onRemove={removeToast} />
+      </div>
+    )
+  }
 
   const filteredTasks = filter === 'all'
     ? tasks

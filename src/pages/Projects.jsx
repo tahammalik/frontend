@@ -39,14 +39,37 @@ export default function Projects() {
   const {
     data: projects,
     loading,
+    error: projectsError,
     execute: fetchProjects,
     setData: setProjects,
   } = useFetch(projectApi.list, [], true)
 
   const {
     data: teams,
+    error: teamsError,
     execute: fetchTeams,
   } = useFetch(teamApi.list, [], true)
+
+  // Handle API errors gracefully - show error UI instead of blank screen
+  const hasError = projectsError || teamsError
+  
+  if (hasError && !loading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <PageHeader title="Projects" description="Track and manage your projects" />
+        <EmptyState 
+          title="Unable to load projects" 
+          description={projectsError || teamsError || "An error occurred"}
+        />
+        <div className="text-center">
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Refresh Page
+          </button>
+        </div>
+        <Toast toasts={toasts} onRemove={removeToast} />
+      </div>
+    )
+  }
 
   const handleCreate = async (e) => {
     e.preventDefault()

@@ -23,9 +23,28 @@ export default function Workspaces() {
   const {
     data: workspace,
     loading,
-    error,
+    error: workspaceError,
     execute: fetchWorkspace,
   } = useFetch(workspaceApi.current, [], true)
+
+  // Handle API errors gracefully - show error UI instead of blank screen
+  if (workspaceError && !loading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <PageHeader title="Workspace" description="Manage your workspace" />
+        <EmptyState 
+          title="Unable to load workspace" 
+          description={workspaceError || "An error occurred"}
+        />
+        <div className="text-center">
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Refresh Page
+          </button>
+        </div>
+        <Toast toasts={toasts} onRemove={removeToast} />
+      </div>
+    )
+  }
 
   const hasWorkspace = !!workspace?.id
 

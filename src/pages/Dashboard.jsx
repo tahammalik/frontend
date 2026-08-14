@@ -58,24 +58,28 @@ export default function Dashboard() {
   const {
     data: workspace,
     loading: wsLoading,
+    error: wsError,
     execute: fetchWorkspace,
   } = useFetch(workspaceApi.current, [], true)
 
   const {
     data: tasks,
     loading: tasksLoading,
+    error: tasksError,
     execute: fetchTasks,
   } = useFetch(taskApi.list, [], true)
 
   const {
     data: projects,
     loading: projectsLoading,
+    error: projectsError,
     execute: fetchProjects,
   } = useFetch(projectApi.list, [], true)
 
   const {
     data: teams,
     loading: teamsLoading,
+    error: teamsError,
     execute: fetchTeams,
   } = useFetch(teamApi.list, [], true)
 
@@ -84,6 +88,26 @@ export default function Dashboard() {
     fetchProjects()
     fetchTeams()
   }, [])
+
+  // Handle API errors gracefully - show error UI instead of blank screen
+  const hasError = wsError || tasksError || projectsError || teamsError
+  
+  if (hasError && !wsLoading && !tasksLoading && !projectsLoading && !teamsLoading) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <EmptyState 
+          title="Unable to load dashboard" 
+          description={wsError || tasksError || projectsError || teamsError || "An error occurred"}
+        />
+        <div className="text-center">
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Refresh Page
+          </button>
+        </div>
+        <Toast toasts={toasts} onRemove={removeToast} />
+      </div>
+    )
+  }
 
   const taskList = tasks || []
   const inProgress = taskList.filter((t) => t.status === 'in_progress').length
@@ -124,8 +148,17 @@ export default function Dashboard() {
 
   const isLoading = wsLoading || tasksLoading || projectsLoading || teamsLoading
 
+  // Show loading state explicitly - prevents blank white screen
+  if (isLoading) {
+    return (
+      <div className="flex h-[60vh] items-center justify-center">
+        <LoadingSpinner size="xl" />
+      </div>
+    )
+  }
+
   // New user without workspace
-  if (!wsLoading && !workspace?.id) {
+  if (!workspace?.id) {
     return (
       <div className="space-y-6 animate-fade-in">
         <div className="text-center">
