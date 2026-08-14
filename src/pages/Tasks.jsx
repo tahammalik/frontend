@@ -62,16 +62,20 @@ export default function Tasks() {
     )
   }
 
+  // Ensure tasks is always an array for rendering (handles empty array from API)
+  const tasksArray = Array.isArray(tasks) ? tasks : []
+
   const filteredTasks = filter === 'all'
-    ? tasks
-    : tasks?.filter((t) => t.status === filter)
+    ? tasksArray
+    : tasksArray.filter((t) => t.status === filter)
 
   const handleCreate = async (e) => {
     e.preventDefault()
     setSubmitting(true)
     try {
       const res = await taskApi.create(createForm)
-      setTasks((prev) => [...(prev || []), res.data])
+      const newTask = res?.data || res
+      setTasks((prev) => [...(prev || []), newTask])
       addToast('Task created successfully', 'success')
       setShowCreate(false)
       setCreateForm({ title: '', description: '', status: 'pending', dead_line: '', team_id: '', assign_to: '' })
@@ -88,7 +92,8 @@ export default function Tasks() {
     setSubmitting(true)
     try {
       const res = await taskApi.update(selectedTask.id, editForm)
-      setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? res.data : t)))
+      const updatedTask = res?.data || res
+      setTasks((prev) => prev.map((t) => (t.id === selectedTask.id ? updatedTask : t)))
       addToast('Task updated successfully', 'success')
       setShowEdit(false)
       setSelectedTask(null)
@@ -164,7 +169,7 @@ export default function Tasks() {
         ))}
       </div>
 
-      {filteredTasks?.length === 0 ? (
+      {filteredTasks.length === 0 ? (
         <EmptyState
           title="No tasks found"
           description="Create your first task to start tracking work."
@@ -179,7 +184,7 @@ export default function Tasks() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-3">
-          {filteredTasks?.map((task) => (
+          {filteredTasks.map((task) => (
             <div
               key={task.id}
               className={`card p-5 transition-all hover:shadow-md border-l-4 ${

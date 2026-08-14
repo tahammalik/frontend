@@ -11,12 +11,14 @@ export function useFetch(fetchFn, deps = [], immediate = true) {
     setError(null)
     try {
       const res = await fetchFn(...args)
-      setData(res.data)
-      return res.data
+      // Handle case where API returns data directly or in res.data
+      const responseData = res?.data || res
+      setData(responseData)
+      return responseData
     } catch (err) {
       const msg = getApiErrorMessage(err)
       setError(msg)
-      console.error('useFetch error:', err) // Log error for debugging
+      console.error('useFetch error:', err, 'Full error:', err)
       throw err
     } finally {
       setLoading(false)
@@ -26,7 +28,7 @@ export function useFetch(fetchFn, deps = [], immediate = true) {
   useEffect(() => {
     if (immediate) {
       execute().catch((err) => {
-        console.error('useFetch initial fetch error:', err) // Don't swallow errors
+        console.error('useFetch initial fetch error:', err)
       })
     }
   }, deps)
